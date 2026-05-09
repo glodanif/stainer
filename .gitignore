@@ -1,0 +1,12 @@
+# Build artifacts
+zig-out/
+zig-cache/
+.zig-cache/
+
+# Editor/OS junk
+.vscode/
+.idea/
+*.iml
+*.swp
+*~
+.DS_Store
