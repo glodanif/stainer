@@ -6,16 +6,31 @@ const text_file_extensions = [_][]const u8{
     ".html", ".css",  ".json", ".conf", ".cfg",
     ".ini",  ".yaml", ".yml",  ".toml",
 };
-const TextFilesScanner = struct {
+pub const TextFilesScanner = struct {
     directory: []const u8,
     allocator: Allocator,
+    io: std.Io,
 
-    pub fn init(directory: []const u8, allocator: Allocator) TextFilesScanner {
-        return .{ .directory = directory, .allocator = allocator };
+    pub fn init(directory: []const u8, allocator: Allocator, io: std.Io) TextFilesScanner {
+        return .{ .directory = directory, .allocator = allocator, .io = io };
     }
 
-    pub fn scan(self: TextFilesScanner) ![][]const u8 {
-        var dir = try std.fs.cwd().openDir(self.directory, .{ .iterate = true });
-        defer dir.close();
+    pub fn scan(self: TextFilesScanner) !std.ArrayList([]const u8) {
+        var text_files = std.ArrayList([]const u8).empty;
+
+        var dir = try std.Io.Dir.cwd().openDir(self.io, self.directory, .{ .iterate = true });
+        defer dir.close(self.io);
+
+        var walker = try dir.walk(self.allocator);
+        defer walker.deinit();
+
+        while (try walker.next(self.io)) |entry| {
+            if (entry.kind == .file) {
+                const duped = try self.allocator.dupe(u8, entry.path);
+                try text_files.append(self.allocator, duped);
+            }
+        }
+
+        return text_files;
     }
 };

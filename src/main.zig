@@ -1,10 +1,13 @@
 const std = @import("std");
 const stainer = @import("stainer");
+const scan = @import("text_files_scanner.zig");
 
-pub fn main() !void {
-    // Prints to stderr, ignoring potential errors.
-    std.debug.print("All your {s} are belong to us.\n", .{"codebase"});
-    try stainer.bufferedPrint();
+pub fn main(init: std.process.Init) !void {
+    const io = init.io;
+    const allocator = init.gpa;
+    const scanner = scan.TextFilesScanner.init(".", allocator, io);
+    const files = scanner.scan();
+    std.debug.print("Total: {any}", .{files});
 }
 
 test "simple test" {
