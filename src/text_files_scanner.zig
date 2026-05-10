@@ -4,8 +4,14 @@ const Allocator = std.mem.Allocator;
 const text_file_extensions = [_][]const u8{
     ".txt",  ".md",   ".sh",   ".py",   ".xml",
     ".html", ".css",  ".json", ".conf", ".cfg",
-    ".ini",  ".yaml", ".yml",  ".toml",
+    ".ini",  ".yaml", ".yml",  ".toml", ".jsonc",
+    ".lua",
 };
+
+const ignored_directories_paths = [_][]const u8{
+    ".git/",
+};
+
 pub const TextFilesScanner = struct {
     directory: []const u8,
     allocator: Allocator,
@@ -26,11 +32,31 @@ pub const TextFilesScanner = struct {
 
         while (try walker.next(self.io)) |entry| {
             if (entry.kind == .file) {
+                if (isInIgnoredDirectory(entry.path, &ignored_directories_paths)) {
+                    continue;
+                }
+                if (!hasExtension(entry.basename, &text_file_extensions)) {
+                    continue;
+                }
                 const duped = try self.allocator.dupe(u8, entry.path);
                 try text_files.append(self.allocator, duped);
             }
         }
 
         return text_files;
+    }
+
+    fn hasExtension(name: []const u8, extensions: []const []const u8) bool {
+        for (extensions) |ext| {
+            if (std.mem.endsWith(u8, name, ext)) return true;
+        }
+        return false;
+    }
+
+    fn isInIgnoredDirectory(path: []const u8, ignored_directories: []const []const u8) bool {
+        for (ignored_directories) |directory| {
+            if (std.mem.startsWith(u8, path, directory)) return true;
+        }
+        return false;
     }
 };

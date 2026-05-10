@@ -5,7 +5,7 @@ const scan = @import("text_files_scanner.zig");
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const allocator = init.gpa;
-    const scanner = scan.TextFilesScanner.init("/Users/glodanif/Documents/Development/Local/stainer", allocator, io);
+    const scanner = scan.TextFilesScanner.init("/home/glodanif/dotfiles", allocator, io);
     var files = try scanner.scan();
     defer {
         for (files.items) |item| allocator.free(item);
