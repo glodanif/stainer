@@ -1,11 +1,23 @@
 const std = @import("std");
 const stainer = @import("stainer");
 const scan = @import("text_files_scanner.zig");
+const arguments = @import("cli.zig");
 
 pub fn main(init: std.process.Init) !void {
     const io = init.io;
     const allocator = init.gpa;
-    const scanner = scan.TextFilesScanner.init("/home/glodanif/dotfiles", allocator, io);
+    const args = init.minimal.args;
+
+    const cli = arguments.Cli.init(args, allocator);
+    const command = try cli.parse_arguments();
+    switch (command) {
+        .replace => |a| try replace_call(a.directory, allocator, io),
+        .help => std.debug.print("Help!\n", .{}),
+    }
+}
+
+fn replace_call(directory: []const u8, allocator: std.mem.Allocator, io: std.Io) !void {
+    const scanner = scan.TextFilesScanner.init(directory, allocator, io);
     var files = try scanner.scan();
     defer {
         for (files.items) |item| allocator.free(item);
