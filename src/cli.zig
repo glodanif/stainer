@@ -1,4 +1,5 @@
 const std = @import("std");
+const Iterator = std.process.Args.Iterator;
 
 pub const Command = union(enum) {
     replace: struct {
@@ -16,17 +17,21 @@ pub const Cli = struct {
     }
 
     pub fn parse_arguments(self: Cli) !Command {
-        var iterator = std.process.Args.Iterator.init(self.args);
+        var iterator = Iterator.init(self.args);
         defer iterator.deinit();
 
         _ = iterator.next();
 
         const first = iterator.next() orelse return Command.help;
         if (std.mem.eql(u8, first, "replace")) {
-            const second = iterator.next() orelse return error.MissingArgument;
-            return .{ .replace = .{ .directory = second } };
+            return try parse_replace_command(&iterator);
         }
 
         return Command.help;
+    }
+
+    fn parse_replace_command(iterator: *Iterator) !Command {
+        const second = iterator.next() orelse return error.MissingArgument;
+        return .{ .replace = .{ .directory = second } };
     }
 };
