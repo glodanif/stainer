@@ -8,7 +8,7 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const args = init.minimal.args;
 
-    const cli = arguments.Cli.init(args, allocator);
+    const cli = arguments.Cli.init(args, allocator, io);
     const command = try cli.parse_arguments();
     switch (command) {
         .replace => |a| try replace_call(a.directory, allocator, io),

@@ -10,10 +10,10 @@ pub const Color = struct {
             return ColorValidationError.IncorrectLength;
         } else if (color_str[0] != '#') {
             return ColorValidationError.NoLeadingPound;
-        } else if (isHexString(color_str)) {
+        } else if (!isHexString(color_str[1..])) {
             return ColorValidationError.NonHexValue;
         } else {
-            .{ .color_hex = color_str };
+            return .{ .color_hex = color_str };
         }
     }
 
