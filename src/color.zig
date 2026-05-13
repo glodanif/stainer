@@ -17,9 +17,8 @@ pub const Color = struct {
 
     fn isHexString(s: []const u8) bool {
         for (s) |c| {
-            switch (c) {
-                '0'...'9', 'a'...'f', 'A'...'F' => {},
-                else => return false,
+            if (!std.ascii.isHex(c)) {
+                return false;
             }
         }
         return true;

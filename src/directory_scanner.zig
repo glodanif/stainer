@@ -12,16 +12,16 @@ const ignored_directories_paths = [_][]const u8{
     ".git/",
 };
 
-pub const TextFilesScanner = struct {
+pub const DirectoryScanner = struct {
     directory: []const u8,
     allocator: Allocator,
     io: std.Io,
 
-    pub fn init(directory: []const u8, allocator: Allocator, io: std.Io) TextFilesScanner {
+    pub fn init(directory: []const u8, allocator: Allocator, io: std.Io) DirectoryScanner {
         return .{ .directory = directory, .allocator = allocator, .io = io };
     }
 
-    pub fn scan(self: TextFilesScanner) !std.ArrayList([]const u8) {
+    pub fn scan(self: DirectoryScanner) !std.ArrayList([]const u8) {
         var text_files = std.ArrayList([]const u8).empty;
 
         var dir = try std.Io.Dir.cwd().openDir(self.io, self.directory, .{ .iterate = true });
@@ -38,8 +38,8 @@ pub const TextFilesScanner = struct {
                 if (!hasExtension(entry.basename, &text_file_extensions)) {
                     continue;
                 }
-                const duped = try self.allocator.dupe(u8, entry.path);
-                try text_files.append(self.allocator, duped);
+                const full_path = try std.fs.path.join(self.allocator, &.{ self.directory, entry.path });
+                try text_files.append(self.allocator, full_path);
             }
         }
 
