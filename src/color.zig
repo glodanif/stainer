@@ -1,15 +1,13 @@
 const std = @import("std");
 
-const ColorValidationError = error{ IncorrectLength, NoLeadingPound, NonHexValue };
+const ColorValidationError = error{ IncorrectLength, NonHexValue };
 
 pub const Color = struct {
     color_hex: []const u8,
 
     pub fn init(color_str: []const u8) !Color {
-        if (color_str.len != 7) {
+        if (color_str.len != 6) {
             return ColorValidationError.IncorrectLength;
-        } else if (color_str[0] != '#') {
-            return ColorValidationError.NoLeadingPound;
         } else if (!isHexString(color_str[1..])) {
             return ColorValidationError.NonHexValue;
         } else {
