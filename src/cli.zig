@@ -2,12 +2,14 @@ const std = @import("std");
 const color = @import("color.zig");
 const Iterator = std.process.Args.Iterator;
 
+pub const ReplaceSet = struct {
+    directory: []const u8,
+    source_color: color.Color,
+    target_color: color.Color,
+};
+
 pub const Command = union(enum) {
-    replace: struct {
-        directory: []const u8,
-        source_color: color.Color,
-        target_color: color.Color,
-    },
+    replace: ReplaceSet,
     help,
 };
 
@@ -28,20 +30,21 @@ pub const Cli = struct {
 
         const first = iterator.next() orelse return Command.help;
         if (std.mem.eql(u8, first, "replace")) {
-            return try parse_replace_command(self, &iterator);
+            const set = try parse_replace_command(self, &iterator);
+            return .{ .replace = set };
         }
 
         return Command.help;
     }
 
-    fn parse_replace_command(self: Cli, iterator: *Iterator) !Command {
+    fn parse_replace_command(self: Cli, iterator: *Iterator) !ReplaceSet {
         const directory_arg = iterator.next() orelse return error.MissingArgument;
         const directory = if (try does_directory_exist(self.io, directory_arg)) directory_arg else return error.MissingArgument;
         const source_color_arg = iterator.next() orelse return error.MissingArgumemnt;
         const source_color = try color.Color.init(source_color_arg);
         const target_color_arg = iterator.next() orelse return error.MissingArgument;
         const target_color = try color.Color.init(target_color_arg);
-        return .{ .replace = .{ .directory = directory, .source_color = source_color, .target_color = target_color } };
+        return .{ .directory = directory, .source_color = source_color, .target_color = target_color };
     }
 
     fn does_directory_exist(io: std.Io, path: []const u8) !bool {
