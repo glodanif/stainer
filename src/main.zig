@@ -3,6 +3,7 @@ const stainer = @import("stainer");
 const scan = @import("directory_scanner.zig");
 const arguments = @import("cli.zig");
 const detector = @import("color_detector.zig");
+const replacer = @import("color_replacer.zig");
 const fr = @import("file_reader.zig");
 
 pub fn main(init: std.process.Init) !void {
@@ -27,6 +28,7 @@ fn replace_call(set: arguments.ReplaceSet, allocator: std.mem.Allocator, io: std
     }
 
     const color_detector = detector.ColorDetector.init(set.source_color, allocator);
+    const color_replacer = replacer.ColorReplacer.init(set.target_color, allocator, io);
 
     for (files.items) |file| {
         const file_reader = fr.FileReader.init(file, color_detector, allocator, io);
@@ -41,6 +43,7 @@ fn replace_call(set: arguments.ReplaceSet, allocator: std.mem.Allocator, io: std
 
         std.debug.print("{s}\n", .{file});
         for (lines.items) |line| {
+            try color_replacer.replace_color_in_line(line);
             std.debug.print("{d}: {s}\n", .{ line.line_number, line.line });
         }
     }
