@@ -18,10 +18,6 @@ pub const Cli = struct {
     args: std.process.Args,
     io: std.Io,
 
-    pub fn init(args: std.process.Args, allocator: std.mem.Allocator, io: std.Io) Cli {
-        return .{ .args = args, .allocator = allocator, .io = io };
-    }
-
     pub fn parse_arguments(self: Cli) !Command {
         var iterator = Iterator.init(self.args);
         defer iterator.deinit();

@@ -11,7 +11,7 @@ pub fn main(init: std.process.Init) !void {
     const allocator = init.gpa;
     const args = init.minimal.args;
 
-    const cli = arguments.Cli.init(args, allocator, io);
+    const cli = arguments.Cli{ .args = args, .allocator = allocator, .io = io };
     const command = try cli.parse_arguments();
     switch (command) {
         .replace => |c| try replace_call(c, allocator, io),
@@ -20,18 +20,18 @@ pub fn main(init: std.process.Init) !void {
 }
 
 fn replace_call(set: arguments.ReplaceSet, allocator: std.mem.Allocator, io: std.Io) !void {
-    const scanner = scan.DirectoryScanner.init(set.directory, allocator, io);
+    const scanner = scan.DirectoryScanner{ .directory = set.directory, .allocator = allocator, .io = io };
     var files = try scanner.scan();
     defer {
         for (files.items) |item| allocator.free(item);
         files.deinit(allocator);
     }
 
-    const color_detector = detector.ColorDetector.init(set.source_color, allocator);
-    const color_replacer = replacer.ColorReplacer.init(set.target_color, allocator, io);
+    const color_detector = detector.ColorDetector{ .color = set.source_color, .allocator = allocator };
+    const color_replacer = replacer.ColorReplacer{ .target_color = set.target_color, .allocator = allocator, .io = io };
 
     for (files.items) |file| {
-        const file_reader = fr.FileReader.init(file, color_detector, allocator, io);
+        const file_reader = fr.FileReader{ .file_path = file, .color_detector = color_detector, .allocator = allocator, .io = io };
         var lines = try file_reader.scan_for_color_lines();
         defer {
             for (lines.items) |line| {

@@ -6,10 +6,6 @@ pub const ColorDetector = struct {
     allocator: std.mem.Allocator,
     color: clr.Color,
 
-    pub fn init(color: clr.Color, allocator: std.mem.Allocator) ColorDetector {
-        return .{ .color = color, .allocator = allocator };
-    }
-
     pub fn find_color(self: ColorDetector, text: []const u8) !std.ArrayList(fnd.FoundColor) {
         var colors = std.ArrayList(fnd.FoundColor).empty;
 

@@ -17,10 +17,6 @@ pub const DirectoryScanner = struct {
     allocator: Allocator,
     io: std.Io,
 
-    pub fn init(directory: []const u8, allocator: Allocator, io: std.Io) DirectoryScanner {
-        return .{ .directory = directory, .allocator = allocator, .io = io };
-    }
-
     pub fn scan(self: DirectoryScanner) !std.ArrayList([]const u8) {
         var text_files = std.ArrayList([]const u8).empty;
 

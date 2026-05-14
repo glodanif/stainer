@@ -8,10 +8,6 @@ pub const FileReader = struct {
     allocator: std.mem.Allocator,
     io: std.Io,
 
-    pub fn init(file_path: []const u8, color_detector: detector.ColorDetector, allocator: std.mem.Allocator, io: std.Io) FileReader {
-        return .{ .file_path = file_path, .color_detector = color_detector, .allocator = allocator, .io = io };
-    }
-
     pub fn scan_for_color_lines(self: FileReader) !std.ArrayList(cl.ColorLine) {
         var lines = std.ArrayList(cl.ColorLine).empty;
 
